@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مستودع ابن النفيس ثلاثي الأبعاد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: تقني وهادئ، نموذج معماري
+   IDEA: مجسم معماري على طاولة عرض، سقفه مرفوع لرؤية الداخل
+   PICTURE: المجسم ثلاثي الأبعاد نفسه يملأ الشاشة الأولى
+   COLOUR and TYPE: أرضية إيبوكسي رمادية، جدران بيضاء، رفوف زرقاء وبرتقالية، ألوان المناطق من المخطط؛ IBM Plex Sans Arabic
+   LAYOUT: عنوان قصير، المجسم مع أزرار فوقه، ثم المفتاح والملاحظات */
+:root{color-scheme:light dark;--bg:light-dark(#eef0f2,#15171a);--ink:light-dark(#1a1d21,#e7e9ec);--mute:light-dark(#5b626b,#a2a9b2);--line:light-dark(#cfd4da,#33383f);--card:light-dark(#fff,#1f2226);--acc:#e8742a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,16px);max-width:1440px;margin:0 auto}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h2{font-size:20px;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 16px;max-width:75ch}
+.stage{position:relative;height:min(74vh,760px);min-height:420px;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#dfe7ee;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.bar{position:absolute;top:10px;inset-inline:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.bar button{pointer-events:auto;font:500 14px "IBM Plex Sans Arabic",Tahoma,sans-serif;min-height:40px;padding:6px 12px;border-radius:6px;border:1px solid #b9c2cc;background:rgba(255,255,255,.92);color:#1a1d21;cursor:pointer}
+.bar button[aria-pressed=true]{background:#1f3864;color:#fff;border-color:#1f3864}
+.bar button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar .sp{flex:1 1 auto}
+.hint{position:absolute;bottom:8px;inset-inline-start:10px;font-size:13px;color:#33404d;background:rgba(255,255,255,.85);padding:3px 10px;border-radius:4px}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#labels div{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font:500 12.5px "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#13202e;background:rgba(255,255,255,.88);border:1px solid rgba(31,56,100,.35);padding:1px 7px;border-radius:4px}
+#labels div b{color:#0d47a1;margin-inline-end:4px}
+#err{display:none;position:absolute;inset:0;place-items:center;text-align:center;padding:20px;color:#333}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:24px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px}
+.leg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 16px;font-size:14px}
+.leg li{display:flex;align-items:center;gap:10px}.leg i{flex:none;width:26px;height:16px;border:1px solid #777;border-radius:2px}
+.notes{margin:0;padding-inline-start:20px}.notes li{margin-bottom:6px}
+.warn{border-inline-start:4px solid #c62828;padding:10px 14px;background:light-dark(#fff4f4,#2a1d1e);border-radius:4px;margin-top:14px;font-size:15px}
+@media(max-width:600px){.bar button{font-size:13px;padding:4px 9px;min-height:36px}.hint{display:none}}
+</style></head><body>
+<div class="band">
+<h1>مجسم ثلاثي الأبعاد لمستودع ابن النفيس بعد التأهيل</h1>
+<p class="sub">نموذج تفاعلي للتقسيم الطولي (45 × 12 م): ممر رئيسي بطول المستودع، على يمين الداخل 7 غرف مع الحمامات وغرفة الكهرباء، وعلى يساره 4 هنغارات بالرفوف. السقف مرفوع لرؤية الداخل.</p>
+<div class="stage" id="stage">
+<div id="labels"></div>
+<div class="bar">
+<button data-view="iso" aria-pressed="true">منظور عام</button>
+<button data-view="top" aria-pressed="false">من الأعلى</button>
+<button data-view="entry" aria-pressed="false">من المدخل</button>
+<button data-view="hangar" aria-pressed="false">داخل الهنغار</button>
+<button data-view="services" aria-pressed="false">الغرف السبع</button>
+<button data-view="front" aria-pressed="false">الواجهة</button>
+<span class="sp"></span>
+<button id="tRoof" aria-pressed="false">السقف</button>
+<button id="tCut" aria-pressed="false">جدران منخفضة</button>
+<button id="tLab" aria-pressed="true">التسميات</button>
+</div>
+<div class="hint">اسحب للتدوير · Shift أو زر الفأرة الأيمن للتحريك · العجلة أو إصبعين للتقريب</div>
+<div id="err">تعذّر تحميل المكتبة ثلاثية الأبعاد. حدّث الصفحة أو افتحها من متصفح آخر.</div>
+</div>
+<div class="grid">
+<div class="card"><h2>المفتاح</h2><ul class="leg">
+<li><i style="background:#c9d6e6"></i>تخزين رئيسي (هنغارات ومستودعات)</li>
+<li><i style="background:#cfeedd"></i>مخزن حساس للحرارة + ثلاجات</li>
+<li><i style="background:#f8d9bd"></i>حجر صحي ومرفوضات (غرف مقفلة)</li>
+<li><i style="background:#fbe7a0"></i>أسطوانات أكسجين</li>
+<li><i style="background:#ddd2f0"></i>استلام وفحص وشحن</li>
+<li><i style="background:#e1e1e1"></i>خدمات وممرات</li>
+<li><i style="background:#2f5d8a"></i>قوائم الرفوف</li>
+<li><i style="background:#e8742a"></i>جسور الرفوف (1000 كغ/مستوى)</li>
+<li><i style="background:#1e6fbf"></i>وحدات تكييف</li>
+<li><i style="background:#2e7d32"></i>حساسات حرارة ورطوبة</li>
+<li><i style="background:#d32f2f"></i>طفايات حريق</li>
+</ul></div>
+<div class="card"><h2>ما يظهر في المجسم</h2><ol class="notes">
+<li>ارتفاع الهنغارات 5 م، والممر والغرف 3.5 م، كما في افتراضات جدول الكميات.</li>
+<li>زر «من المدخل» يضعك عند الباب الرئيسي في الواجهة الغربية ناظراً على طول الممر: الغرف يمينك والهنغارات يسارك.</li>
+<li>24 باي رفوف بالِت بثلاثة مستويات جسور فوق الأرض، والطبليات موزعة بنسبة إشغال تقريبية.</li>
+<li>الأبواب المقطعية الخارجية ظاهرة مفتوحة، والأبواب الداخلية فتحات فقط.</li>
+<li>المظلة والمنحدر أمام غرفة الاستلام OF-02، والمولدة خارج غرفة الكهرباء، والرصيف بعرض 1 م حول المبنى.</li>
+</ol><div class="warn">مجسم توضيحي مبني على مخطط مفاهيمي، وليس رفعاً للمبنى القائم.</div></div>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const stage=document.getElementById('stage');
+if(typeof THREE==='undefined'){document.getElementById('err').style.display='grid';}
+else{
+const W0=()=>stage.clientWidth,H0=()=>stage.clientHeight;
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setSize(W0(),H0());
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.insertBefore(renderer.domElement,stage.firstChild);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xdfe7ee);
+scene.fog=new THREE.Fog(0xdfe7ee,90,180);
+const camera=new THREE.PerspectiveCamera(45,W0()/H0(),0.1,400);
+scene.add(new THREE.HemisphereLight(0xffffff,0x9aa5b1,0.75));
+const sun=new THREE.DirectionalLight(0xffffff,0.75);sun.position.set(-20,40,30);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);const sc=sun.shadow.camera;sc.left=-35;sc.right=35;sc.top=25;sc.bottom=-25;sc.near=1;sc.far=120;scene.add(sun);
+// helpers: plan coords (x 0..45, y 0..12) -> world
+const P=(x,y)=>[x-22.5,y-6];
+const mats={};
+const M=(c,o={})=>{const k=c+JSON.stringify(o);return mats[k]||(mats[k]=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8,metalness:.05},o)));};
+const boxG=new THREE.BoxGeometry(1,1,1);
+function box(x1,y1,x2,y2,h,c,o={},base=0,grp=scene,shadow=true){
+ const m=new THREE.Mesh(boxG,typeof c==='object'?c:M(c,o));
+ const [a,b]=P((x1+x2)/2,(y1+y2)/2);m.scale.set(Math.abs(x2-x1),h,Math.abs(y2-y1));m.position.set(a,base+h/2,b);
+ m.castShadow=shadow;m.receiveShadow=true;grp.add(m);return m;}
+// ground, apron, slab
+const HW=11.25,RX=[0,5.4,9.0,12.6,18,23.4,28.8,34.2,39.6,45];
+const g=new THREE.Mesh(new THREE.PlaneGeometry(160,110),M(0xb9c4a8));g.rotation.x=-Math.PI/2;g.position.y=-0.02;g.receiveShadow=true;scene.add(g);
+box(-1,-1,46,13,0.04,0xc8c8c4,{},-0.02);
+box(13.3,12,17.3,15.4,0.05,0xbdbdb8,{},-0.01);
+box(0,0,45,12,0.06,0xcfd5db,{roughness:.35},-0.02);
+const zc=[0xe1e1e1,0xe1e1e1,0xd6d6d6,0xddd2f0,0xf8d9bd,0xf8d9bd,0xcfeedd,0xc9d6e6,0xfbe7a0];
+const zones=[[0,0,45,5.5,0xc9d6e6],[0,5.5,45,8,0xe9e9e9]];RX.slice(0,-1).forEach((x,k)=>zones.push([x,8,RX[k+1],12,zc[k]]));
+zones.forEach(z=>box(z[0],z[1],z[2],z[3],0.012,z[4],{roughness:.4},0.04,scene,false));
+for(let i=0;i<4;i++){const a=HW*i;box(a+0.3,1.45,a+8.2,1.55,0.004,0xf2c200,{},0.053,scene,false);box(a+0.3,4.15,a+8.2,4.25,0.004,0xf2c200,{},0.053,scene,false);}
+// walls
+const walls=new THREE.Group();scene.add(walls);
+const wallM=M(0xf3f1ec,{roughness:.9});
+function wall(x1,y1,x2,y2,h,t,ops=[]){
+ const horiz=Math.abs(y2-y1)<1e-6;const s0=horiz?x1:y1,s1=horiz?x2:y2;
+ const pc=(a,b,base,top)=>{if(b-a<0.01||top-base<0.01)return;
+  if(horiz)box(a,y1-t/2,b,y1+t/2,top-base,wallM,{},base,walls);else box(x1-t/2,a,x1+t/2,b,top-base,wallM,{},base,walls);};
+ let cur=s0;ops.slice().sort((a,b)=>a[0]-b[0]).forEach(o=>{pc(cur,o[0],0,h);pc(o[0],o[1],o[2],h);pc(o[0],o[1],0,o[3]||0);cur=o[1];});pc(cur,s1,0,h);
+}
+const T=0.25,t=0.15,HH=5,HS=3.5;
+const nOps=[];for(let i=0;i<4;i++){const a=HW*i;nOps.push([a+8.3,a+11.0,3.6],[a+1.5,a+2.7,4.6,3.6],[a+5.0,a+6.2,4.6,3.6]);}
+wall(0,0.125,45,0.125,HH,T,nOps);
+const sWin=[[2.1,3.3],[6.9,7.5],[20.1,21.3],[25.5,26.7],[36.3,37.5]];
+wall(0,11.875,45,11.875,HS,T,[[14.1,16.5,3.0]].concat(sWin.map(w=>[w[0],w[1],3.1,2.2])));
+wall(0.125,0,0.125,5.5,HH,T);wall(0.125,5.5,0.125,12,HS,T,[[6.1,7.4,2.4]]);
+wall(44.875,0,44.875,5.5,HH,T);wall(44.875,5.5,44.875,12,HS,T,[[6.15,7.35,2.2],[8.4,9.1,2.6,1.9],[9.4,10.6,2.2],[10.9,11.6,2.6,1.9]]);
+const hOps=[];for(let i=0;i<4;i++){const a=HW*i;hOps.push([a+8.6,a+10.6,2.4]);}
+wall(0.25,5.5,44.75,5.5,HH,t,hOps);
+[HW,2*HW,3*HW].forEach(x=>wall(x,0.25,x,5.5,HH,t));
+wall(0.25,8,44.75,8,HS,t,[[2,3],[6.7,7.6],[10.3,11.3],[14.3,15.9],[20.1,21.3],[25.5,26.7],[30.9,32.5],[36.1,37.7]].map(o=>[o[0],o[1],2.2]));
+RX.slice(1,-1).forEach(x=>wall(x,8,x,11.75,HS,t));
+wall(5.4,9.9,9.0,9.9,2.4,0.1,[[5.75,6.45,2.1],[7.55,8.25,2.1]]);wall(7.2,9.9,7.2,11.75,2.4,0.1);
+// glass, louvres, door headers, air curtain
+const glass=M(0x7fb3e0,{transparent:true,opacity:.55,roughness:.1,metalness:.3});
+for(let i=0;i<4;i++){const a=HW*i;[[a+1.5,a+2.7],[a+5.0,a+6.2]].forEach(w=>box(w[0],0.06,w[1],0.19,1.0,glass,{},3.6,walls,false));
+ box(a+8.25,0.05,a+11.05,0.4,0.45,0x7d8791,{metalness:.4},3.6,walls);}
+sWin.forEach(w=>box(w[0],11.81,w[1],11.94,0.9,glass,{},2.2,walls,false));
+[[8.4,9.1],[10.9,11.6]].forEach(w=>box(44.81,w[0],44.94,w[1],0.7,0xd9c46a,{},1.9,walls,false));
+box(14.05,11.6,16.55,11.95,0.4,0x7d8791,{metalness:.4},3.0,walls);box(14.2,11.4,16.4,11.7,0.25,0x1e6fbf,{},2.7,walls);
+// roofs
+const roof=new THREE.Group();scene.add(roof);roof.visible=false;
+box(-0.1,-0.1,45.1,5.5,0.3,0xa9b2bb,{},HH,roof);box(-0.1,5.5,45.1,12.1,0.3,0xa9b2bb,{},HS,roof);
+// racks (rows along x)
+const upM=M(0x2f5d8a,{metalness:.5,roughness:.4}),beamM=M(0xe8742a,{metalness:.4,roughness:.5});
+const palM=M(0x5d7084),cartons=[M(0xc9a46b),M(0xf4f4f2),M(0xb58d55),M(0xdfe8f1)];
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+const levels=[0,1.45,2.85,4.2],loadH=[1.15,1.1,1.05,0.65];
+function rack(x0,y1,y2){
+ for(let k=0;k<=3;k++){const x=x0+2.7*k;box(x-0.04,y1,x+0.04,y1+0.08,4.6,upM,{},0);box(x-0.04,y2-0.08,x+0.04,y2,4.6,upM,{},0);}
+ levels.slice(1).forEach(h=>{box(x0,y1,x0+8.1,y1+0.06,0.12,beamM,{},h-0.12);box(x0,y2-0.06,x0+8.1,y2,0.12,beamM,{},h-0.12);});
+ for(let k=0;k<3;k++)for(let lv=0;lv<4;lv++)for(let p=0;p<2;p++){
+  if(rnd()<0.22)continue;const xs=x0+2.7*k+0.12+p*1.27,xe=xs+1.15;
+  box(xs,y1+0.05,xe,y2-0.05,0.15,palM,{},levels[lv]+0.02);
+  box(xs+0.05,y1+0.1,xe-0.05,y2-0.1,loadH[lv]*(0.75+rnd()*0.25),cartons[(rnd()*4)|0],{},levels[lv]+0.17);}
+}
+for(let i=0;i<4;i++){const a=HW*i+(i===0?0.3:0.13);rack(a,0.3,1.35);rack(a,4.33,5.38);
+ for(let p=0;p<2;p++){const xs=HW*i+8.6+p*1.3;box(xs,1.8,xs+1.0,3.0,0.15,palM,{},0.06);box(xs+0.05,1.85,xs+0.95,2.95,0.8+rnd()*0.3,cartons[(rnd()*4)|0],{},0.21);}}
+// shelving
+const shM=M(0x8a99a8,{metalness:.5,roughness:.4});
+function shelf(x,y,w,d){const H=2.2;[[x,y],[x+w-0.04,y],[x,y+d-0.04],[x+w-0.04,y+d-0.04]].forEach(([a,b])=>box(a,b,a+0.04,b+0.04,H,shM,{},0.06));
+ for(let s=0;s<5;s++){const h=0.2+s*0.48;box(x,y,x+w,y+d,0.03,shM,{},h);const n=1+((rnd()*3)|0),L=Math.max(w,d);for(let q=0;q<n;q++){const off=0.1+q*(L-0.2)/3;
+  if(w>d)box(x+off,y+0.08,x+off+0.45,y+d-0.08,0.28,cartons[(rnd()*4)|0],{},h+0.03);else box(x+0.08,y+off,x+w-0.08,y+off+0.45,0.28,cartons[(rnd()*4)|0],{},h+0.03);}}}
+shelf(18.3,11.05,2,0.6);shelf(23.7,11.05,2,0.6);
+shelf(29.0,11.05,2,0.6);shelf(31.1,11.05,2,0.6);shelf(33.45,8.4,0.6,2);
+shelf(34.5,11.05,2,0.6);shelf(36.6,11.05,2,0.6);shelf(38.85,8.4,0.6,2);shelf(34.4,8.9,0.6,2);
+// fridges
+[[29.1,8.4],[29.1,9.3]].forEach(([x,y])=>{box(x,y,x+0.8,y+0.8,1.9,0xf5f9fc,{metalness:.2,roughness:.3},0.06);box(x+0.78,y+0.1,x+0.82,y+0.7,1.6,glass,{},0.2,scene,false);});
+// oxygen cylinders
+const cylG=new THREE.CylinderGeometry(0.115,0.115,1.45,16),cylM=M(0xf2f2f2,{metalness:.3,roughness:.4}),capM=M(0x2e7d32);
+function cyl(x,y){const [a,b]=P(x,y);const m=new THREE.Mesh(cylG,cylM);m.position.set(a,0.79,b);m.castShadow=true;scene.add(m);const c=new THREE.Mesh(new THREE.SphereGeometry(0.1,10,8),capM);c.position.set(a,1.52,b);scene.add(c);}
+for(let k=0;k<20;k++)cyl(39.95+0.25*k,11.5);for(let k=0;k<12;k++)cyl(44.5,8.5+0.25*k);for(let k=0;k<8;k++)cyl(39.95,8.9+0.25*k);
+box(39.8,11.7,44.75,11.75,0.06,0x666666,{},1.1);box(44.7,8.3,44.75,11.7,0.06,0x666666,{},1.1);
+// receiving, office, WC, electrical
+box(13.4,10.95,15.6,11.65,0.9,0xeeeeee,{},0.06);box(12.8,9.3,13.3,9.9,0.85,0xffffff,{},0.06);
+for(let p=0;p<2;p++){const x=15.9+p*1.1;box(x,10.4,x+1,11.6,0.15,palM,{},0.06);box(x+0.05,10.45,x+0.95,11.55,0.9+rnd()*0.3,cartons[p],{},0.21);}
+for(let p=0;p<2;p++){[[20.8,10.3],[22.0,10.3],[26.2,10.3],[27.4,10.3]].forEach(([x,y],j)=>{if((j>>1)!==p)return;box(x,y,x+1,y+1.2,0.15,palM,{},0.06);box(x+0.05,y+0.05,x+0.95,y+1.15,0.7+rnd()*0.4,cartons[(j+1)%4],{},0.21);});}
+box(0.6,10.9,2.2,11.7,0.75,0x9c7b55,{},0.06);box(4.6,8.4,5.2,10.2,2.0,0x8a99a8,{},0.06);
+box(5.6,8.3,6.2,8.75,0.85,0xffffff,{},0.06);box(6.4,8.3,7.0,8.75,0.85,0xffffff,{},0.06);box(5.9,10.9,6.4,11.6,0.42,0xffffff,{},0.06);box(7.7,10.9,8.2,11.6,0.42,0xffffff,{},0.06);
+box(9.25,11.2,11.05,11.65,2.0,0x6b7580,{metalness:.4},0.06);box(11.4,11.2,12.2,11.65,1.4,0x333a42,{},0.06);
+// AC units
+const acM=M(0xf7f9fb),acB=M(0x1e6fbf);
+for(let i=0;i<4;i++){const a=HW*i;[[a+10.45,1.0],[a+10.45,3.4]].forEach(([x,y])=>{box(x,y,x+0.55,y+0.7,1.85,acM,{},0.06);box(x-0.01,y,x+0.02,y+0.7,0.25,acB,{},1.55,scene,false);});}
+const wac=[[0.45,8.1]];for(let k=3;k<8;k++)wac.push([RX[k+1]-0.85,8.1]);wac.push([RX[7]-1.65,8.1]);
+wac.forEach(([x,y])=>{box(x,y,x+0.75,y+0.25,0.32,acM,{},2.75);box(x,y+0.24,x+0.75,y+0.27,0.06,acB,{},2.8,scene,false);});
+// sensors & extinguishers
+const sM=M(0x2e7d32,{emissive:0x0f3d12}),eM=M(0xd32f2f,{roughness:.4}),cM=M(0x222222);
+const sens=[];for(let i=0;i<4;i++){sens.push([HW*i+2.4,2.85],[HW*i+6.4,2.85]);}
+sens.push([17.3,9.4],[22.8,9.2],[28.2,9.2],[31.5,10.4],[30.6,10.5],[36.9,10.5],[35.6,10.5],[8,5.9],[31.5,5.9],[37,5.9]);
+sens.forEach(([x,y])=>{const [a,b]=P(x,y);const m=new THREE.Mesh(new THREE.SphereGeometry(0.12,12,10),sM);m.position.set(a,1.8,b);scene.add(m);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,1.74,6),M(0x777777));pole.position.set(a,0.93,b);scene.add(pole);});
+const exts=[];for(let i=0;i<4;i++)exts.push([HW*i+8.45,4.0,0]);
+[[4,7.7],[22,7.7],[41,7.7],[17.5,8.4],[38.9,10.9],[43.6,7.7]].forEach(e=>exts.push([e[0],e[1],0]));
+[[12.2,8.4],[32.9,10.4],[0.6,9.6],[12.9,7.7]].forEach(e=>exts.push([e[0],e[1],1]));
+exts.forEach(([x,y,c])=>{const [a,b]=P(x,y);const m=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.55,12),c?cM:eM);m.position.set(a,0.34,b);m.castShadow=true;scene.add(m);});
+// outside
+const cg=new THREE.Group();scene.add(cg);
+box(13.3,12.05,17.3,15.4,0.12,0xb0b7bf,{metalness:.5,transparent:true,opacity:.85},3.3,cg);
+[[13.35,15.1],[17.05,15.1]].forEach(([x,y])=>box(x,y,x+0.2,y+0.2,3.3,0x6b7580,{metalness:.5},0,cg));
+box(14.0,12,16.6,14.2,0.08,0xa9a9a2,{},0);
+box(9.2,12.9,12.4,14.9,0.15,0xb5b5b0,{},0);box(9.5,13.2,12.1,14.6,1.7,0x37474f,{metalness:.3},0.15);
+// labels
+const labels=[];for(let i=0;i<4;i++)labels.push([HW*i+4.2,2.85,5.6,'H-0'+(i+1),'هنغار '+(i+1)]);
+const nm=[['OF-01','أمين المستودع'],['WC',''],['EP-01','كهرباء'],['OF-02','استلام وفحص'],['OF-03','حجر صحي'],['OF-04','مرفوضات'],['OF-05','مخزن حساس'],['OF-06','مستلزمات صغيرة'],['OF-07','أكسجين']];
+nm.forEach((n,k)=>labels.push([(RX[k]+RX[k+1])/2,10,3.9,n[0],n[1]]));
+labels.push([22.5,6.75,3.0,'C-01','الممر الرئيسي'],[-1.5,6.75,2.8,'','المدخل الرئيسي'],[15.3,14,3.9,'','مظلة الاستلام'],[10.8,13.9,2.3,'','مولدة 80kVA']);
+const labBox=document.getElementById('labels');
+const labEls=labels.map(l=>{const d=document.createElement('div');const b=document.createElement('b');b.textContent=l[3];d.appendChild(b);d.appendChild(document.createTextNode(l[4]));labBox.appendChild(d);const [a,c]=P(l[0],l[1]);return {el:d,v:new THREE.Vector3(a,l[2],c)};});
+let showLab=true;
+// camera control (orbit)
+const tgt=new THREE.Vector3();let R=60,th=0.65,ph=1.0;
+const views={iso:[[0,1.5,0],62,-0.6,0.95],top:[[0,0,0],58,0,0.02],entry:[[0,1.0,0.75],26,-Math.PI/2,1.53],hangar:[[-16.9,1.6,-3.15],5,Math.PI/2,1.4],services:[[7.5,1,4],22,-0.25,0.85],front:[[0,2,0],52,0,1.32]};
+let anim=null;
+function setView(n){const v=views[n];anim={t0:performance.now(),from:[tgt.clone(),R,th,ph],to:[new THREE.Vector3(...v[0]),v[1],v[2],v[3]]};document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===n));}
+const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function applyCam(){ph=Math.max(0.02,Math.min(1.5,ph));R=Math.max(4,Math.min(140,R));
+ camera.position.set(tgt.x+R*Math.sin(ph)*Math.sin(th),tgt.y+R*Math.cos(ph),tgt.z+R*Math.sin(ph)*Math.cos(th));camera.lookAt(tgt);}
+{const v=views.iso;tgt.set(...v[0]);R=v[1];th=v[2];ph=v[3];}
+const ptrs=new Map();let mode=null,last=null,pinch0=0;
+const cv=renderer.domElement;
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);anim=null;
+ mode=(e.button===2||e.shiftKey)?'pan':'rot';if(ptrs.size===2){mode='pinch';const p=[...ptrs.values()];pinch0=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);}last=[e.clientX,e.clientY];});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+ if(mode==='pinch'&&ptrs.size===2){const p=[...ptrs.values()];const d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);if(pinch0>0){R*=pinch0/d;pinch0=d;}return;}
+ const dx=e.clientX-last[0],dy=e.clientY-last[1];last=[e.clientX,e.clientY];
+ if(mode==='rot'){th-=dx*0.006;ph-=dy*0.006;}
+ else if(mode==='pan'){const k=R*0.0016;const right=new THREE.Vector3(Math.cos(th),0,-Math.sin(th));const fwd=new THREE.Vector3(Math.sin(th),0,Math.cos(th));tgt.addScaledVector(right,-dx*k).addScaledVector(fwd,-dy*k);}});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2&&mode==='pinch')mode=null;if(!ptrs.size)mode=null;};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();anim=null;R*=Math.exp(e.deltaY*0.001);},{passive:false});
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+const tRoof=document.getElementById('tRoof'),tCut=document.getElementById('tCut'),tLab=document.getElementById('tLab');
+tRoof.addEventListener('click',()=>{roof.visible=!roof.visible;tRoof.setAttribute('aria-pressed',roof.visible);});
+tCut.addEventListener('click',()=>{const on=walls.scale.y>0.5;walls.scale.y=on?0.3:1;tCut.setAttribute('aria-pressed',on);});
+tLab.addEventListener('click',()=>{showLab=!showLab;tLab.setAttribute('aria-pressed',showLab);labBox.style.display=showLab?'':'none';});
+const ro=new ResizeObserver(()=>{renderer.setSize(W0(),H0());camera.aspect=W0()/H0();camera.updateProjectionMatrix();});ro.observe(stage);
+const tmp=new THREE.Vector3();
+function frame(now){
+ if(anim){const k=reduce?1:Math.min(1,(now-anim.t0)/900),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+  tgt.lerpVectors(anim.from[0],anim.to[0],e);R=anim.from[1]+(anim.to[1]-anim.from[1])*e;th=anim.from[2]+(anim.to[2]-anim.from[2])*e;ph=anim.from[3]+(anim.to[3]-anim.from[3])*e;if(k>=1)anim=null;}
+ applyCam();renderer.render(scene,camera);
+ if(showLab){const w=W0(),h=H0();labEls.forEach(l=>{tmp.copy(l.v).project(camera);const vis=tmp.z<1&&tmp.x>-1.1&&tmp.x<1.1&&tmp.y>-1.1&&tmp.y<1.1;
+  l.el.style.display=vis?'':'none';if(vis){l.el.style.left=((tmp.x+1)/2*w)+'px';l.el.style.top=((1-tmp.y)/2*h)+'px';}});}
+ requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+}
+}
+</script>
+</body></html>
